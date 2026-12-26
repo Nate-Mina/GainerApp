@@ -1,0 +1,1920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>FloorGain 155 — Floor Workout &amp; Bulk Tracker</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #131c31;
+      --surface-2: #1c2842;
+      --surface-3: #243352;
+      --border: rgba(148, 163, 184, 0.14);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --accent-text: #34d399;
+      --blue: #38bdf8;
+      --blue-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose: #fb7185;
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --nav-height: 70px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 560px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: calc(var(--nav-height) + 84px);
+    }
+
+    /* Top App Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #062118;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .icon-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-3);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      padding: 16px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 6px 20px rgba(2, 6, 23, 0.22);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .pill-green { background: var(--accent-soft); color: var(--accent-text); }
+    .pill-blue { background: var(--blue-soft); color: var(--blue); }
+    .pill-amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* Hero Progress Card */
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 12px 0 14px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--blue));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.blue {
+      background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+    }
+
+    .progress-fill.amber {
+      background: linear-gradient(90deg, #d97706, #fbbf24);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Quick Action Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mini-metric {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .mini-metric .val {
+      font-size: 22px;
+      font-weight: 800;
+      margin: 4px 0 8px;
+      line-height: 1.1;
+    }
+
+    .mini-metric .val span {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    /* Forms / Inputs */
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      background: var(--accent);
+      color: #052e20;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-blue {
+      background: var(--blue);
+      color: #062133;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 10px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Segmented Tabs */
+    .segmented {
+      display: flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 9px 10px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--surface-3);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .week-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .week-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .week-chip small {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 500;
+      margin-top: 2px;
+      opacity: 0.85;
+    }
+
+    .week-chip.active {
+      background: var(--accent-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--accent-text);
+    }
+
+    /* Exercise Cards */
+    .exercise-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s ease;
+    }
+
+    .exercise-card.done {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.06), var(--surface));
+    }
+
+    .ex-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .ex-name {
+      font-size: 15.5px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .ex-muscle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .ex-cue {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin: 8px 0 10px;
+      line-height: 1.45;
+    }
+
+    .ex-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-left: 3px solid var(--blue);
+    }
+
+    .sets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .set-btn {
+      flex: 1;
+      min-width: 64px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .set-btn.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e20;
+    }
+
+    /* Meal Cards */
+    .meal-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .meal-item.checked {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--text-dim);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      color: transparent;
+    }
+
+    .checked .check-circle {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #052e20;
+    }
+
+    .meal-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .meal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .meal-title {
+      font-weight: 700;
+      font-size: 14.5px;
+    }
+
+    .meal-item.checked .meal-title {
+      text-decoration: line-through;
+      opacity: 0.75;
+    }
+
+    .meal-macros {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-text);
+      white-space: nowrap;
+    }
+
+    .meal-desc {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Grocery List */
+    .aisle-group {
+      margin-bottom: 14px;
+    }
+
+    .aisle-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--blue);
+      margin: 0 0 8px 4px;
+    }
+
+    .grocery-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .grocery-row.checked {
+      opacity: 0.55;
+      background: var(--surface-2);
+    }
+
+    .grocery-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .grocery-name {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .grocery-row.checked .grocery-name {
+      text-decoration: line-through;
+    }
+
+    .grocery-qty {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      font-size: 18px;
+      line-height: 1;
+      padding: 4px 6px;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .del-btn:hover {
+      color: var(--rose);
+      background: rgba(251, 113, 133, 0.12);
+    }
+
+    /* Floating Rest Timer */
+    .rest-timer-bar {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(var(--nav-height) + 10px);
+      width: calc(100% - 24px);
+      max-width: 536px;
+      background: #17233a;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+      z-index: 35;
+    }
+
+    .timer-display {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--blue);
+      min-width: 60px;
+    }
+
+    .timer-presets {
+      display: flex;
+      gap: 5px;
+    }
+
+    .preset-chip {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-chip.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 560px;
+      height: var(--nav-height);
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 40;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--accent-text);
+    }
+
+    .nav-btn.active::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      width: 34px;
+      height: 3px;
+      border-radius: 0 0 4px 4px;
+      background: var(--accent);
+    }
+
+    /* Chart */
+    .chart-wrap {
+      width: 100%;
+      height: 150px;
+      position: relative;
+      margin-top: 8px;
+    }
+
+    .chart-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* History list */
+    .log-list {
+      margin-top: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      background: var(--surface-2);
+      border-radius: 9px;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+    }
+
+    /* Collapsible */
+    details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    summary {
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .swap-grid {
+      margin-top: 10px;
+      display: grid;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .swap-grid strong {
+      color: var(--text);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      animation: slideUp 0.2s ease;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .step-list {
+      margin: 12px 0 16px;
+      padding-left: 18px;
+      color: #cbd5e1;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    .step-list li {
+      margin-bottom: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: #1e293b;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 80;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .muted {
+      color: var(--text-muted);
+      font-size: 12.5px;
+    }
+
+    .row-between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .schedule-mini {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .day-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+      font-size: 11px;
+    }
+
+    .day-pill strong {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .day-pill.a { border-color: rgba(16, 185, 129, 0.45); color: var(--accent-text); }
+    .day-pill.b { border-color: rgba(56, 189, 248, 0.45); color: var(--blue); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6 12h12"/>
+          </svg>
+        </div>
+        <div>
+          <h1>FloorGain 155</h1>
+          <div class="brand-sub">5'9" · 115 → 155 lbs · Floor Plan</div>
+        </div>
+      </div>
+      <button type="button" class="icon-btn" id="openInstallBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+        </svg>
+        Android
+      </button>
+    </header>
+
+    <!-- VIEW 1: TODAY / HOME -->
+    <section class="view active" id="view-today">
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Lean Bulk Journey</div>
+            <h2 class="card-title">Weight Progress</h2>
+          </div>
+          <span class="pill pill-green" id="goalBadge">0.0 / 40.0 lbs</span>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-value" id="statCurrentWeight">115.0</div>
+            <div class="stat-label">Current (lbs)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" style="color: var(--blue);">155.0</div>
+            <div class="stat-label">Goal (lbs)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-value" style="color: var(--accent-text);" id="statBmi">17.0</div>
+            <div class="stat-label">Est. BMI</div>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="weightProgressBar" style="width: 0%;"></div>
+        </div>
+        <div class="progress-meta">
+          <span>Target: 0.5–1 lb / week</span>
+          <span id="statRemaining">40.0 lbs to go</span>
+        </div>
+        <div class="chart-wrap" id="weightChartWrap"></div>
+        <form id="weightForm" class="input-row" style="margin-top: 12px;">
+          <input type="number" step="0.1" min="80" max="260" id="weightInput" placeholder="Log morning weight (lbs)" required />
+          <button type="submit" class="btn">Log</button>
+        </form>
+        <div class="log-list" id="weightLogList"></div>
+      </div>
+
+      <div class="grid-2">
+        <div class="mini-metric">
+          <div class="eyebrow">Today's Calories</div>
+          <div class="val"><span id="homeCals" style="color: var(--text); font-size: 22px; font-weight: 800;">0</span> <span>/ 2,500</span></div>
+          <div class="progress-track">
+            <div class="progress-fill amber" id="homeCalBar" style="width: 0%;"></div>
+          </div>
+        </div>
+        <div class="mini-metric">
+          <div class="eyebrow">Today's Protein</div>
+          <div class="val"><span id="homeProt" style="color: var(--text); font-size: 22px; font-weight: 800;">0</span> <span>/ 128g</span></div>
+          <div class="progress-track">
+            <div class="progress-fill blue" id="homeProtBar" style="width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow" id="homeWeekLabel">Month 1 · Week 1</div>
+            <h2 class="card-title" id="homeSessionTitle">Next: Full Body A</h2>
+            <div class="muted" style="margin-top: 3px;" id="homeWorkoutStatus">0 of 5 exercises completed</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="jumpWorkoutBtn">Start</button>
+        </div>
+        <div class="schedule-mini" id="homeScheduleMini"></div>
+      </div>
+
+      <div class="card" style="padding: 13px 16px;">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Quick Check</div>
+            <div style="font-size: 13.5px; font-weight: 600;">7-Day Grocery List</div>
+            <div class="muted" id="homeGroceryStatus">0 / 14 items checked</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="jumpGroceryBtn">Open</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: WORKOUT -->
+    <section class="view" id="view-workout">
+      <div class="card" style="padding: 14px;">
+        <div class="row-between" style="margin-bottom: 10px;">
+          <div>
+            <div class="eyebrow">4-Week Progression</div>
+            <h2 class="card-title">Floor Workout Plan</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetSessionBtn">Reset Sets</button>
+        </div>
+        <div class="week-chips" id="weekChips"></div>
+        <div class="segmented">
+          <button type="button" class="seg-btn active" data-session="A" id="tabSessionA">Session A · Push &amp; Legs</button>
+          <button type="button" class="seg-btn" data-session="B" id="tabSessionB">Session B · Shoulders &amp; Hinge</button>
+        </div>
+        <div class="muted" id="sessionPrescription">3 sets × 8–10 reps · Rest 90–120s between sets · Stop 1–2 reps shy of failure.</div>
+      </div>
+
+      <div id="exerciseList"></div>
+    </section>
+
+    <!-- VIEW 3: DIET -->
+    <section class="view" id="view-diet">
+      <div class="card">
+        <div class="row-between" style="margin-bottom: 10px;">
+          <div>
+            <div class="eyebrow">Daily Surplus Target</div>
+            <h2 class="card-title">2,500 kcal Meal Plan</h2>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="resetDietBtn">Reset Day</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom: 10px;">
+          <div>
+            <div class="row-between" style="font-size: 12.5px; margin-bottom: 4px;">
+              <strong>Calories</strong>
+              <span id="dietCalText">0 / 2,500</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill amber" id="dietCalBar" style="width: 0%;"></div>
+            </div>
+          </div>
+          <div>
+            <div class="row-between" style="font-size: 12.5px; margin-bottom: 4px;">
+              <strong>Protein</strong>
+              <span id="dietProtText">0 / 128g</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill blue" id="dietProtBar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+        <div class="muted">Targets: 100–125g protein · 300–340g carbs · 75–85g healthy fats.</div>
+      </div>
+
+      <div id="mealList"></div>
+
+      <div class="card">
+        <div class="eyebrow">2-Week Scale Rule Booster</div>
+        <div class="card-title" style="margin-bottom: 8px;">Add Extra Snack / Calories</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+          <button type="button" class="btn btn-secondary btn-sm" id="addSnackPb">+250 kcal · PB Toast</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="addSnackMilk">+150 kcal · Whole Milk</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="addSnackShake">+300 kcal · Half Shake</button>
+        </div>
+        <form id="customSnackForm" class="input-row">
+          <input type="text" id="snackName" placeholder="Snack name" required />
+          <input type="number" id="snackCals" placeholder="kcal" min="10" max="2000" style="max-width: 82px;" required />
+          <input type="number" id="snackProt" placeholder="g P" min="0" max="200" style="max-width: 72px;" />
+          <button type="submit" class="btn btn-sm">Add</button>
+        </form>
+        <div class="log-list" id="extraSnackList"></div>
+      </div>
+
+      <details>
+        <summary>
+          <span>Best Calorie-Dense Swaps</span>
+          <span class="muted">Tap to view</span>
+        </summary>
+        <div class="swap-grid">
+          <div><strong>Proteins:</strong> Whole eggs, chicken thighs, salmon, 85/15 ground beef, Greek yogurt, cottage cheese, tofu/tempeh.</div>
+          <div><strong>Carbs:</strong> White rice, pasta, potatoes, oats, sourdough/whole-grain bread, tortillas, bananas.</div>
+          <div><strong>Fats &amp; Boosters:</strong> Olive oil, butter, peanut/almond butter, avocado, cheese, trail mix, whole milk (+1 tbsp oil/butter = ~100–120 kcal).</div>
+          <div><strong>Dairy/Nut-Free:</strong> Swap whole milk for soy milk and peanut butter for sunflower seed butter or avocado.</div>
+        </div>
+      </details>
+    </section>
+
+    <!-- VIEW 4: GROCERIES -->
+    <section class="view" id="view-groceries">
+      <div class="card">
+        <div class="row-between" style="margin-bottom: 10px;">
+          <div>
+            <div class="eyebrow">1-Week Shopping List</div>
+            <h2 class="card-title" id="groceryHeaderCount">0 / 14 Items</h2>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn btn-secondary btn-sm" id="copyGroceryBtn">Copy</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="resetGroceryBtn">Reset</button>
+          </div>
+        </div>
+        <div class="progress-track" style="margin-bottom: 12px;">
+          <div class="progress-fill" id="groceryBar" style="width: 0%;"></div>
+        </div>
+        <form id="addGroceryForm" class="input-row">
+          <input type="text" id="newGroceryName" placeholder="Add custom item..." required />
+          <input type="text" id="newGroceryQty" placeholder="Qty" style="max-width: 90px;" />
+          <button type="submit" class="btn btn-sm">Add</button>
+        </form>
+      </div>
+
+      <div id="groceryContainer"></div>
+
+      <div class="card" style="font-size: 12.5px; color: var(--text-muted);">
+        <strong style="color: var(--text);">Quick Prep Tip:</strong> Cook a batch of white rice and chicken thighs twice a week (Sunday and Wednesday) so lunches are grab-and-go.
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating Rest Timer -->
+  <div class="rest-timer-bar" id="restTimerBar">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="timer-display" id="timerDisplay">01:30</div>
+      <div class="timer-presets">
+        <button type="button" class="preset-chip" data-sec="45">45s</button>
+        <button type="button" class="preset-chip active" data-sec="90">90s</button>
+        <button type="button" class="preset-chip" data-sec="120">120s</button>
+      </div>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button type="button" class="btn btn-blue btn-sm" id="timerToggleBtn">Start</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="timerResetBtn">↻</button>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary navigation">
+    <button type="button" class="nav-btn active" data-tab="today">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/>
+      </svg>
+      <span>Today</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="workout">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6.5 6.5h11M6.5 17.5h11M3 10v4M21 10v4M6 12h12"/>
+      </svg>
+      <span>Workout</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="diet">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M18 8h1a4 4 0 010 8h-1M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8zM6 1v3M10 1v3M14 1v3"/>
+      </svg>
+      <span>Diet</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="groceries">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+      </svg>
+      <span>Groceries</span>
+    </button>
+  </nav>
+
+  <!-- Android Install Modal -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installTitle">
+    <div class="modal-sheet">
+      <div class="row-between">
+        <h3 id="installTitle" style="margin: 0; font-size: 17px;">Put FloorGain 155 on Your Android</h3>
+        <button type="button" class="del-btn" id="closeInstallBtn" aria-label="Close">×</button>
+      </div>
+      <p class="muted" style="margin: 8px 0 6px;">This file is 100% self-contained and saves your workouts, weight logs, calories, and groceries on your phone with zero internet required.</p>
+      <ol class="step-list">
+        <li>Download <strong>floor_gain_155.html</strong> to your Android phone.</li>
+        <li>Open it in <strong>Chrome</strong> (from your Files or Downloads app).</li>
+        <li>Tap the <strong>⋮ menu</strong> (top right) and choose <strong>Add to Home screen</strong>.</li>
+        <li>Launch it from your home screen like a regular app — all your progress saves automatically.</li>
+      </ol>
+      <button type="button" class="btn btn-full" id="doneInstallBtn">Got It</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'floorgain_155_state_v1';
+
+      const WEEKS = [
+        { id: 1, label: 'Week 1', sub: '3×8–10', sets: 3, reps: '8–10 reps', note: '3 sets × 8–10 reps · Learn clean floor form · Rest 90–120s.', pattern: ['A', 'Rest', 'B', 'Rest', 'A'] },
+        { id: 2, label: 'Week 2', sub: '3×10–12', sets: 3, reps: '10–12 reps', note: '3 sets × 10–12 reps · Push closer to failure · Rest 90–120s.', pattern: ['B', 'Rest', 'A', 'Rest', 'B'] },
+        { id: 3, label: 'Week 3', sub: '4×10–12', sets: 4, reps: '10–12 reps', note: '4 sets × 10–12 reps · Added volume week · Rest 90–120s.', pattern: ['A', 'Rest', 'B', 'Rest', 'A'] },
+        { id: 4, label: 'Week 4', sub: '4×12+3s', sets: 4, reps: '12 reps (3s down)', note: '4 sets × 12 reps with a 3-second slow lowering phase on every rep.', pattern: ['B', 'Rest', 'A', 'Rest', 'B'] }
+      ];
+
+      const EXERCISES = {
+        A: [
+          {
+            id: 'pushup',
+            name: 'Standard Push-Up',
+            muscle: 'Chest · Front Shoulders · Triceps',
+            cue: 'Elbows at ~45°, squeeze glutes so your lower back stays straight. Lower chest to the floor under control.',
+            tip: 'Progression: Start on knees if needed, or elevate feet on a chair once you hit 15 clean reps.'
+          },
+          {
+            id: 'diamond',
+            name: 'Diamond Push-Up',
+            muscle: 'Triceps · Inner Chest',
+            cue: 'Place thumbs and index fingers together under your chest. Lower smoothly until your chest taps your hands.',
+            tip: 'Progression: Widen hands slightly if wrists feel tight; slow down the lowering phase.'
+          },
+          {
+            id: 'nordic',
+            name: 'Reverse Nordic Curl',
+            muscle: 'Quads (Floor Squat Alternative)',
+            cue: 'Kneel tall on a folded towel or mat, lock hips straight with glutes tight, lean backward slowly, then pull up.',
+            tip: 'Progression: Start with a small lean and gradually increase depth over the coming weeks.'
+          },
+          {
+            id: 'superman_a',
+            name: 'Superman Hold & Pull',
+            muscle: 'Upper/Lower Back · Rear Shoulders',
+            cue: 'Lie face down, lift chest and thighs slightly, pull elbows back toward your ribs, and squeeze 2 seconds.',
+            tip: 'Progression: Pause 3 seconds at peak squeeze on every rep for extra upper-back tension.'
+          },
+          {
+            id: 'walkout_a',
+            name: 'Glute Bridge Walkout',
+            muscle: 'Hamstrings · Glutes',
+            cue: 'Hold hips high in a bridge and walk your heels out in tiny steps until legs are nearly straight, then walk back.',
+            tip: 'Keep hips from dropping as you extend out. Aim for 6–10 slow walkouts per set.'
+          },
+          {
+            id: 'hollow_a',
+            name: 'Hollow Body Hold',
+            muscle: 'Abs · Deep Core',
+            cue: 'Press lower back firmly into the floor and hover shoulders and straight legs a few inches up.',
+            tip: 'Hold 20–45 seconds per set. Bend knees toward your chest to make it easier while building control.'
+          }
+        ],
+        B: [
+          {
+            id: 'pike',
+            name: 'Pike Push-Up',
+            muscle: 'Shoulders · Upper Chest · Triceps',
+            cue: 'Push hips up into an inverted V. Bend elbows so the top of your head moves slightly forward toward the floor.',
+            tip: 'Progression: Walk feet closer to your hands or elevate feet on a low step to load shoulders heavier.'
+          },
+          {
+            id: 'sl_bridge',
+            name: 'Single-Leg Glute Bridge',
+            muscle: 'Glutes · Hamstrings',
+            cue: 'One knee bent, opposite leg raised straight. Drive through your planted heel and hold 2 seconds at the top.',
+            tip: 'Perform the target reps on EACH leg. Keep pelvis level from side to side.'
+          },
+          {
+            id: 'superman_b',
+            name: 'Superman Hold & Pull',
+            muscle: 'Upper/Lower Back · Rear Shoulders',
+            cue: 'Lift chest and legs off the mat, drive elbows down toward ribs as if squeezing a pencil between shoulder blades.',
+            tip: 'Pause 2–3 seconds per rep. Keep your gaze down at the mat so your neck stays neutral.'
+          },
+          {
+            id: 'walkout_b',
+            name: 'Glute Bridge Walkout',
+            muscle: 'Hamstrings · Glutes',
+            cue: 'Start in a two-leg bridge, walk heels out step-by-step until legs are nearly straight, then pull back in.',
+            tip: 'Tip: Wear socks on hardwood/tile to turn this into even tougher hamstring slides.'
+          },
+          {
+            id: 'hollow_b',
+            name: 'Hollow Body Hold',
+            muscle: 'Abs · Deep Core',
+            cue: 'Flatten lower back against the mat with arms overhead and legs extended just off the floor.',
+            tip: 'Hold 20–45 seconds per set. Stop the set if your lower back arches off the floor.'
+          }
+        ]
+      };
+
+      const MEALS = [
+        { id: 'breakfast', title: 'Breakfast', desc: '3 whole eggs scrambled, 2 slices whole-grain toast w/ 1 tbsp butter, 1 cup whole milk', cals: 620, prot: 32 },
+        { id: 'lunch', title: 'Lunch', desc: '5 oz cooked chicken thigh, 1 cup cooked white rice, 1 tbsp olive oil, mixed veggies', cals: 620, prot: 35 },
+        { id: 'shake', title: 'Afternoon Shake', desc: '1 cup whole milk, 1 banana, 1/2 cup rolled oats, 2 tbsp peanut butter (blended)', cals: 595, prot: 21 },
+        { id: 'dinner', title: 'Dinner', desc: '4 oz cooked 85/15 ground beef (or salmon), 1 cup cooked pasta, 1/2 cup marinara, broccoli', cals: 625, prot: 40 }
+      ];
+
+      const DEFAULT_GROCERIES = [
+        { id: 'g1', aisle: 'Produce', name: 'Bananas', qty: '1 bunch (7 bananas)', checked: false },
+        { id: 'g2', aisle: 'Produce', name: 'Broccoli', qty: '3–4 heads (or 3 frozen bags)', checked: false },
+        { id: 'g3', aisle: 'Produce', name: 'Mixed vegetables', qty: '3 bags (12–16 oz each)', checked: false },
+        { id: 'g4', aisle: 'Meat & Dairy', name: 'Large eggs', qty: '2 dozen (21 used/week)', checked: false },
+        { id: 'g5', aisle: 'Meat & Dairy', name: 'Chicken thighs (boneless, skinless)', qty: '3–3.5 lbs', checked: false },
+        { id: 'g6', aisle: 'Meat & Dairy', name: '85/15 ground beef (or salmon)', qty: '2.5 lbs', checked: false },
+        { id: 'g7', aisle: 'Meat & Dairy', name: 'Whole milk', qty: '1 gallon', checked: false },
+        { id: 'g8', aisle: 'Meat & Dairy', name: 'Butter', qty: '1 pack (sticks)', checked: false },
+        { id: 'g9', aisle: 'Grains, Pasta & Bakery', name: 'Whole-grain bread', qty: '1 large loaf (14+ slices)', checked: false },
+        { id: 'g10', aisle: 'Grains, Pasta & Bakery', name: 'White rice', qty: '1 bag (2 lb)', checked: false },
+        { id: 'g11', aisle: 'Grains, Pasta & Bakery', name: 'Old-fashioned rolled oats', qty: '1 canister (18 oz+)', checked: false },
+        { id: 'g12', aisle: 'Grains, Pasta & Bakery', name: 'Pasta', qty: '1 box (16 oz)', checked: false },
+        { id: 'g13', aisle: 'Pantry & Condiments', name: 'Peanut butter', qty: '1 jar (16 oz)', checked: false },
+        { id: 'g14', aisle: 'Pantry & Condiments', name: 'Marinara sauce', qty: '1 large jar (32 oz)', checked: false },
+        { id: 'g15', aisle: 'Pantry & Condiments', name: 'Extra-virgin olive oil', qty: '1 bottle (16 oz)', checked: false }
+      ];
+
+      function defaultState() {
+        const today = new Date().toISOString().slice(0, 10);
+        return {
+          activeTab: 'today',
+          week: 1,
+          session: 'A',
+          setsDone: {}, // key: `${week}_${session}_${exId}_${setIndex}` -> bool
+          mealsDone: {}, // key: mealId -> bool
+          extraSnacks: [], // { id, name, cals, prot }
+          weightLogs: [{ date: today, weight: 115.0 }],
+          groceries: JSON.parse(JSON.stringify(DEFAULT_GROCERIES))
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(defaultState(), parsed);
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage blocked; keep working in memory
+        }
+      }
+
+      let state = loadState();
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      // Tabs
+      function switchTab(tab) {
+        state.activeTab = tab;
+        saveState();
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const target = document.getElementById('view-' + tab);
+        if (target) target.classList.add('active');
+        document.querySelectorAll('.nav-btn').forEach(b => {
+          b.classList.toggle('active', b.dataset.tab === tab);
+        });
+        const timerBar = document.getElementById('restTimerBar');
+        timerBar.style.display = (tab === 'workout') ? 'flex' : 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('jumpWorkoutBtn').addEventListener('click', () => switchTab('workout'));
+      document.getElementById('jumpGroceryBtn').addEventListener('click', () => switchTab('groceries'));
+
+      // Modal
+      const installModal = document.getElementById('installModal');
+      document.getElementById('openInstallBtn').addEventListener('click', () => installModal.classList.add('open'));
+      document.getElementById('closeInstallBtn').addEventListener('click', () => installModal.classList.remove('open'));
+      document.getElementById('doneInstallBtn').addEventListener('click', () => installModal.classList.remove('open'));
+      installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) installModal.classList.remove('open');
+      });
+
+      // Weight & Home Render
+      function renderWeightChart() {
+        const wrap = document.getElementById('weightChartWrap');
+        const logs = state.weightLogs.slice(-14);
+        const w = 360, h = 135, padL = 34, padR = 14, padT = 16, padB = 22;
+        const innerW = w - padL - padR;
+        const innerH = h - padT - padB;
+        const values = logs.map(l => l.weight);
+        const minVal = Math.min(110, Math.floor(Math.min(...values) - 2));
+        const maxVal = Math.max(158, Math.ceil(Math.max(...values) + 3));
+
+        const xFor = (i) => logs.length === 1 ? padL + innerW / 2 : padL + (i / (logs.length - 1)) * innerW;
+        const yFor = (val) => padT + innerH - ((val - minVal) / (maxVal - minVal || 1)) * innerH;
+
+        const goalY = yFor(155);
+        let pathD = '';
+        logs.forEach((l, i) => {
+          pathD += (i === 0 ? 'M' : 'L') + xFor(i).toFixed(1) + ',' + yFor(l.weight).toFixed(1);
+        });
+
+        const dots = logs.map((l, i) => {
+          return `<circle cx="${xFor(i).toFixed(1)}" cy="${yFor(l.weight).toFixed(1)}" r="4" fill="#10b981" stroke="#0b1120" stroke-width="1.5" />`;
+        }).join('');
+
+        wrap.innerHTML = `
+          <svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Weight progress chart toward 155 pounds">
+            <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${w - padR}" y2="${goalY.toFixed(1)}" stroke="#38bdf8" stroke-dasharray="4 4" stroke-width="1.2" opacity="0.7" />
+            <text x="${padL - 5}" y="${goalY.toFixed(1) + 3}" text-anchor="end" font-size="9.5" fill="#38bdf8">155</text>
+            <line x1="${padL}" y1="${yFor(115).toFixed(1)}" x2="${w - padR}" y2="${yFor(115).toFixed(1)}" stroke="#475569" stroke-dasharray="3 3" stroke-width="1" opacity="0.6" />
+            <text x="${padL - 5}" y="${yFor(115).toFixed(1) + 3}" text-anchor="end" font-size="9.5" fill="#94a3b8">115</text>
+            ${logs.length > 1 ? `<path d="${pathD}" fill="none" stroke="#10b981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />` : ''}
+            ${dots}
+            <text x="${padL}" y="${h - 4}" font-size="9.5" fill="#64748b">${logs[0].date.slice(5)}</text>
+            ${logs.length > 1 ? `<text x="${w - padR}" y="${h - 4}" text-anchor="end" font-size="9.5" fill="#64748b">${logs[logs.length - 1].date.slice(5)}</text>` : ''}
+          </svg>
+        `;
+      }
+
+      function renderToday() {
+        const latest = state.weightLogs.length ? state.weightLogs[state.weightLogs.length - 1].weight : 115.0;
+        const gained = Math.max(0, latest - 115.0);
+        const remaining = Math.max(0, 155.0 - latest);
+        const pct = Math.min(100, Math.max(0, ((latest - 115.0) / 40.0) * 100));
+        // 5'9" = 69 inches -> BMI = (lbs * 703) / (69 * 69)
+        const bmi = (latest * 703) / (69 * 69);
+
+        document.getElementById('statCurrentWeight').textContent = latest.toFixed(1);
+        document.getElementById('statBmi').textContent = bmi.toFixed(1);
+        document.getElementById('goalBadge').textContent = `${gained.toFixed(1)} / 40.0 lbs`;
+        document.getElementById('statRemaining').textContent = remaining === 0 ? 'Goal reached!' : `${remaining.toFixed(1)} lbs to go`;
+        document.getElementById('weightProgressBar').style.width = `${pct.toFixed(1)}%`;
+
+        renderWeightChart();
+
+        // Recent logs
+        const logList = document.getElementById('weightLogList');
+        const reversed = state.weightLogs.slice().reverse().slice(0, 5);
+        logList.innerHTML = reversed.map((l, idx) => {
+          const origIdx = state.weightLogs.length - 1 - idx;
+          return `
+            <div class="log-row">
+              <span><strong>${l.weight.toFixed(1)} lbs</strong> · <span class="muted">${l.date}</span></span>
+              ${state.weightLogs.length > 1 ? `<button type="button" class="del-btn" data-del-weight="${origIdx}" title="Remove">×</button>` : '<span class="muted">Start</span>'}
+            </div>
+          `;
+        }).join('');
+
+        logList.querySelectorAll('[data-del-weight]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.delWeight, 10);
+            state.weightLogs.splice(idx, 1);
+            saveState();
+            renderToday();
+            showToast('Weight entry removed');
+          });
+        });
+
+        // Calories & protein
+        const { totalCals, totalProt } = calcDietTotals();
+        document.getElementById('homeCals').textContent = totalCals.toLocaleString();
+        document.getElementById('homeProt').textContent = `${totalProt}g`;
+        document.getElementById('homeCalBar').style.width = `${Math.min(100, (totalCals / 2500) * 100)}%`;
+        document.getElementById('homeProtBar').style.width = `${Math.min(100, (totalProt / 128) * 100)}%`;
+
+        // Next Workout & mini schedule
+        const wk = WEEKS.find(w => w.id === state.week) || WEEKS[0];
+        document.getElementById('homeWeekLabel').textContent = `Month 1 · ${wk.label}`;
+        document.getElementById('homeSessionTitle').textContent = state.session === 'A' ? 'Full Body A · Push & Legs' : 'Full Body B · Shoulders & Hinge';
+
+        const exs = EXERCISES[state.session];
+        let doneExercises = 0;
+        exs.forEach(ex => {
+          let allSets = true;
+          for (let s = 1; s <= wk.sets; s++) {
+            if (!state.setsDone[`${state.week}_${state.session}_${ex.id}_${s}`]) allSets = false;
+          }
+          if (allSets) doneExercises++;
+        });
+        document.getElementById('homeWorkoutStatus').textContent = `${doneExercises} of ${exs.length} exercises completed`;
+
+        const dayNames = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+        document.getElementById('homeScheduleMini').innerHTML = wk.pattern.map((p, i) => {
+          const cls = p === 'A' ? 'a' : (p === 'B' ? 'b' : '');
+          const label = p === 'Rest' ? 'Rest' : `Body ${p}`;
+          return `<div class="day-pill ${cls}"><strong>${dayNames[i]}</strong>${label}</div>`;
+        }).join('');
+
+        // Grocery status
+        const gDone = state.groceries.filter(g => g.checked).length;
+        document.getElementById('homeGroceryStatus').textContent = `${gDone} / ${state.groceries.length} items checked`;
+      }
+
+      document.getElementById('weightForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('weightInput');
+        const val = parseFloat(input.value);
+        if (isNaN(val) || val < 70 || val > 300) return;
+        const today = new Date().toISOString().slice(0, 10);
+        state.weightLogs.push({ date: today, weight: Math.round(val * 10) / 10 });
+        input.value = '';
+        saveState();
+        renderToday();
+        showToast(`Logged ${val.toFixed(1)} lbs`);
+      });
+
+      // Workout Render
+      function renderWorkout() {
+        const wk = WEEKS.find(w => w.id === state.week) || WEEKS[0];
+        document.getElementById('weekChips').innerHTML = WEEKS.map(w => `
+          <button type="button" class="week-chip ${w.id === state.week ? 'active' : ''}" data-week="${w.id}">
+            ${w.label}<small>${w.sub}</small>
+          </button>
+        `).join('');
+
+        document.querySelectorAll('[data-week]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.week = parseInt(btn.dataset.week, 10);
+            saveState();
+            renderWorkout();
+            renderToday();
+          });
+        });
+
+        document.getElementById('tabSessionA').classList.toggle('active', state.session === 'A');
+        document.getElementById('tabSessionB').classList.toggle('active', state.session === 'B');
+        document.getElementById('sessionPrescription').textContent = wk.note;
+
+        const exs = EXERCISES[state.session];
+        document.getElementById('exerciseList').innerHTML = exs.map(ex => {
+          let completedSets = 0;
+          const setBtns = [];
+          for (let s = 1; s <= wk.sets; s++) {
+            const key = `${state.week}_${state.session}_${ex.id}_${s}`;
+            const isChecked = !!state.setsDone[key];
+            if (isChecked) completedSets++;
+            setBtns.push(`<button type="button" class="set-btn ${isChecked ? 'checked' : ''}" data-set-key="${key}">Set ${s}${isChecked ? ' ✓' : ''}</button>`);
+          }
+          const allDone = completedSets === wk.sets;
+          return `
+            <div class="exercise-card ${allDone ? 'done' : ''}">
+              <div class="ex-top">
+                <div>
+                  <h3 class="ex-name">${ex.name}</h3>
+                  <div class="ex-muscle">${ex.muscle}</div>
+                </div>
+                <span class="pill ${allDone ? 'pill-green' : 'pill-blue'}">${wk.sets}× ${ex.id.startsWith('hollow') ? '20–45s' : wk.reps}</span>
+              </div>
+              <div class="ex-cue">${ex.cue}</div>
+              <div class="ex-tip">${ex.tip}</div>
+              <div class="sets-row">${setBtns.join('')}</div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-set-key]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const k = btn.dataset.setKey;
+            state.setsDone[k] = !state.setsDone[k];
+            if (state.setsDone[k] && timerSeconds === 0) {
+              setTimerDuration(timerPreset);
+            }
+            saveState();
+            renderWorkout();
+            renderToday();
+          });
+        });
+      }
+
+      document.getElementById('tabSessionA').addEventListener('click', () => {
+        state.session = 'A';
+        saveState();
+        renderWorkout();
+        renderToday();
+      });
+
+      document.getElementById('tabSessionB').addEventListener('click', () => {
+        state.session = 'B';
+        saveState();
+        renderWorkout();
+        renderToday();
+      });
+
+      document.getElementById('resetSessionBtn').addEventListener('click', () => {
+        const prefix = `${state.week}_${state.session}_`;
+        Object.keys(state.setsDone).forEach(k => {
+          if (k.startsWith(prefix)) delete state.setsDone[k];
+        });
+        saveState();
+        renderWorkout();
+        renderToday();
+        showToast(`Week ${state.week} Session ${state.session} reset`);
+      });
+
+      // Diet Render
+      function calcDietTotals() {
+        let totalCals = 0;
+        let totalProt = 0;
+        MEALS.forEach(m => {
+          if (state.mealsDone[m.id]) {
+            totalCals += m.cals;
+            totalProt += m.prot;
+          }
+        });
+        state.extraSnacks.forEach(s => {
+          totalCals += s.cals;
+          totalProt += s.prot || 0;
+        });
+        return { totalCals, totalProt };
+      }
+
+      function renderDiet() {
+        const { totalCals, totalProt } = calcDietTotals();
+        document.getElementById('dietCalText').textContent = `${totalCals.toLocaleString()} / 2,500`;
+        document.getElementById('dietProtText').textContent = `${totalProt} / 128g`;
+        document.getElementById('dietCalBar').style.width = `${Math.min(100, (totalCals / 2500) * 100)}%`;
+        document.getElementById('dietProtBar').style.width = `${Math.min(100, (totalProt / 128) * 100)}%`;
+
+        document.getElementById('mealList').innerHTML = MEALS.map(m => {
+          const checked = !!state.mealsDone[m.id];
+          return `
+            <div class="meal-item ${checked ? 'checked' : ''}" data-meal-id="${m.id}">
+              <div class="check-circle">✓</div>
+              <div class="meal-body">
+                <div class="meal-head">
+                  <div class="meal-title">${m.title}</div>
+                  <div class="meal-macros">~${m.cals} kcal · ${m.prot}g P</div>
+                </div>
+                <div class="meal-desc">${m.desc}</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-meal-id]').forEach(el => {
+          el.addEventListener('click', () => {
+            const id = el.dataset.mealId;
+            state.mealsDone[id] = !state.mealsDone[id];
+            saveState();
+            renderDiet();
+            renderToday();
+          });
+        });
+
+        const snackEl = document.getElementById('extraSnackList');
+        snackEl.innerHTML = state.extraSnacks.map((s, idx) => `
+          <div class="log-row">
+            <span><strong>${escapeHtml(s.name)}</strong> · <span class="muted">${s.cals} kcal · ${s.prot || 0}g P</span></span>
+            <button type="button" class="del-btn" data-del-snack="${idx}" title="Remove">×</button>
+          </div>
+        `).join('');
+
+        snackEl.querySelectorAll('[data-del-snack]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.extraSnacks.splice(parseInt(btn.dataset.delSnack, 10), 1);
+            saveState();
+            renderDiet();
+            renderToday();
+          });
+        });
+      }
+
+      function addSnack(name, cals, prot) {
+        state.extraSnacks.push({ id: Date.now(), name, cals: parseInt(cals, 10) || 0, prot: parseInt(prot, 10) || 0 });
+        saveState();
+        renderDiet();
+        renderToday();
+        showToast(`Added ${name} (+${cals} kcal)`);
+      }
+
+      document.getElementById('addSnackPb').addEventListener('click', () => addSnack('PB Toast Booster', 250, 8));
+      document.getElementById('addSnackMilk').addEventListener('click', () => addSnack('Cup Whole Milk', 150, 8));
+      document.getElementById('addSnackShake').addEventListener('click', () => addSnack('Half Weight-Gainer Shake', 300, 11));
+
+      document.getElementById('customSnackForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('snackName').value.trim();
+        const cals = parseInt(document.getElementById('snackCals').value, 10);
+        const prot = parseInt(document.getElementById('snackProt').value, 10) || 0;
+        if (!name || isNaN(cals)) return;
+        addSnack(name, cals, prot);
+        document.getElementById('snackName').value = '';
+        document.getElementById('snackCals').value = '';
+        document.getElementById('snackProt').value = '';
+      });
+
+      document.getElementById('resetDietBtn').addEventListener('click', () => {
+        state.mealsDone = {};
+        state.extraSnacks = [];
+        saveState();
+        renderDiet();
+        renderToday();
+        showToast('Daily meals cleared');
+      });
+
+      // Grocery Render
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, ch => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[ch]));
+      }
+
+      function renderGroceries() {
+        const doneCount = state.groceries.filter(g => g.checked).length;
+        const total = state.groceries.length;
+        document.getElementById('groceryHeaderCount').textContent = `${doneCount} / ${total} Items`;
+        document.getElementById('groceryBar').style.width = total ? `${(doneCount / total) * 100}%` : '0%';
+
+        const groups = {};
+        state.groceries.forEach(item => {
+          const aisle = item.aisle || 'Custom Items';
+          if (!groups[aisle]) groups[aisle] = [];
+          groups[aisle].push(item);
+        });
+
+        const container = document.getElementById('groceryContainer');
+        container.innerHTML = Object.keys(groups).map(aisle => {
+          const rows = groups[aisle].map(item => `
+            <div class="grocery-row ${item.checked ? 'checked' : ''}" data-gid="${item.id}">
+              <div class="check-circle">✓</div>
+              <div class="grocery-text">
+                <div class="grocery-name">${escapeHtml(item.name)}</div>
+                ${item.qty ? `<div class="grocery-qty">${escapeHtml(item.qty)}</div>` : ''}
+              </div>
+              ${item.custom ? `<button type="button" class="del-btn" data-del-gid="${item.id}" title="Delete">×</button>` : ''}
+            </div>
+          `).join('');
+          return `<div class="aisle-group"><div class="aisle-title">${escapeHtml(aisle)}</div>${rows}</div>`;
+        }).join('');
+
+        container.querySelectorAll('[data-gid]').forEach(row => {
+          row.addEventListener('click', (e) => {
+            if (e.target.closest('[data-del-gid]')) return;
+            const id = row.dataset.gid;
+            const item = state.groceries.find(g => g.id === id);
+            if (item) {
+              item.checked = !item.checked;
+              saveState();
+              renderGroceries();
+              renderToday();
+            }
+          });
+        });
+
+        container.querySelectorAll('[data-del-gid]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const id = btn.dataset.delGid;
+            state.groceries = state.groceries.filter(g => g.id !== id);
+            saveState();
+            renderGroceries();
+            renderToday();
+          });
+        });
+      }
+
+      document.getElementById('addGroceryForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('newGroceryName').value.trim();
+        const qty = document.getElementById('newGroceryQty').value.trim();
+        if (!name) return;
+        state.groceries.push({
+          id: 'c_' + Date.now(),
+          aisle: 'Custom Items',
+          name,
+          qty: qty || '1',
+          checked: false,
+          custom: true
+        });
+        document.getElementById('newGroceryName').value = '';
+        document.getElementById('newGroceryQty').value = '';
+        saveState();
+        renderGroceries();
+        renderToday();
+        showToast('Item added');
+      });
+
+      document.getElementById('resetGroceryBtn').addEventListener('click', () => {
+        state.groceries.forEach(g => g.checked = false);
+        saveState();
+        renderGroceries();
+        renderToday();
+        showToast('Checklist reset');
+      });
+
+      document.getElementById('copyGroceryBtn').addEventListener('click', () => {
+        const lines = state.groceries.map(g => `[${g.checked ? 'x' : ' '}] ${g.name}${g.qty ? ' (' + g.qty + ')' : ''}`);
+        const text = 'FloorGain 155 — 7-Day Grocery List\n' + lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast('List copied!')).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); showToast('List copied!'); } catch (e) { showToast('Copy unavailable'); }
+        document.body.removeChild(ta);
+      }
+
+      // Rest Timer
+      let timerPreset = 90;
+      let timerSeconds = 90;
+      let timerInterval = null;
+
+      function formatTime(sec) {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        document.getElementById('timerDisplay').textContent = formatTime(timerSeconds);
+        document.getElementById('timerToggleBtn').textContent = timerInterval ? 'Pause' : 'Start';
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        updateTimerUI();
+      }
+
+      function setTimerDuration(sec) {
+        stopTimer();
+        timerPreset = sec;
+        timerSeconds = sec;
+        document.querySelectorAll('.preset-chip').forEach(c => {
+          c.classList.toggle('active', parseInt(c.dataset.sec, 10) === sec);
+        });
+        updateTimerUI();
+      }
+
+      function playChime() {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.18);
+          gain.gain.setValueAtTime(0.15, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.45);
+        } catch (e) {
+          // Ignore audio errors
+        }
+      }
+
+      document.querySelectorAll('.preset-chip').forEach(chip => {
+        chip.addEventListener('click', () => setTimerDuration(parseInt(chip.dataset.sec, 10)));
+      });
+
+      document.getElementById('timerResetBtn').addEventListener('click', () => setTimerDuration(timerPreset));
+
+      document.getElementById('timerToggleBtn').addEventListener('click', () => {
+        if (timerInterval) {
+          stopTimer();
+          return;
+        }
+        if (timerSeconds <= 0) timerSeconds = timerPreset;
+        timerInterval = setInterval(() => {
+          timerSeconds--;
+          if (timerSeconds <= 0) {
+            timerSeconds = 0;
+            stopTimer();
+            playChime();
+            showToast('Rest complete — next set!');
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+        updateTimerUI();
+      });
+
+      // Init
+      renderToday();
+      renderWorkout();
+      renderDiet();
+      renderGroceries();
+      updateTimerUI();
+      switchTab(state.activeTab || 'today');
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "entities": {
+    "CloudBackupSummary": {
+      "title": "CloudBackupSummary",
+      "description": "Per-user backup summary document storing current goal mode, display name, record counts, and snapshot version.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user (immutable)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Athlete display name (0-60 characters)."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["BULK", "CUT"],
+          "description": "Active fitness mode."
+        },
+        "weightCount": {
+          "type": "integer",
+          "description": "Number of logged weight entries."
+        },
+        "workoutSetCount": {
+          "type": "integer",
+          "description": "Number of logged workout sets."
+        },
+        "foodLogCount": {
+          "type": "integer",
+          "description": "Number of logged food entries."
+        },
+        "groceryCount": {
+          "type": "integer",
+          "description": "Number of grocery checklist items."
+        },
+        "activityCount": {
+          "type": "integer",
+          "description": "Number of scheduled planner activities."
+        },
+        "snapshotVersion": {
+          "type": "integer",
+          "description": "Schema version integer for cloud backup payloads."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "displayName",
+        "mode",
+        "weightCount",
+        "workoutSetCount",
+        "foodLogCount",
+        "groceryCount",
+        "activityCount",
+        "snapshotVersion",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BackupBucket": {
+      "title": "BackupBucket",
+      "description": "Bounded per-user backup bucket holding serialized records for weights, workout sets, nutrition logs, or planner/profile/groceries.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user (immutable)."
+        },
+        "bucket": {
+          "type": "string",
+          "enum": ["weights", "sets", "nutrition", "planner"],
+          "description": "Logical backup bucket identifier matching the document ID (immutable)."
+        },
+        "recordsJson": {
+          "type": "string",
+          "description": "Serialized JSON payload string for the bucket (<= 900000 bytes)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp; clients must submit FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp; clients must submit FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "bucket",
+        "recordsJson",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/CloudBackupSummary"
+      },
+      "description": "Owner-isolated cloud backup metadata summary document keyed by Firebase Auth UID."
+    },
+    "/users/{userId}/backups/{backupId}": {
+      "schema": {
+        "$ref": "#/entities/BackupBucket"
+      },
+      "description": "Owner-isolated backup buckets (weights, sets, nutrition, planner) scoped under the owning user."
+    }
+  }
+}

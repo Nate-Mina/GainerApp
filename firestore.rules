@@ -1,0 +1,131 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Shared Security Primitives ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // ---- Entity Validation Helpers ----
+    function isValidUserSummary(data, expectedUid) {
+      return data.userId is string &&
+             data.userId == expectedUid &&
+             data.displayName is string &&
+             data.displayName.size() <= 60 &&
+             data.mode is string &&
+             data.mode in ['BULK', 'CUT'] &&
+             data.weightCount is int &&
+             data.weightCount >= 0 && data.weightCount <= 50000 &&
+             data.workoutSetCount is int &&
+             data.workoutSetCount >= 0 && data.workoutSetCount <= 200000 &&
+             data.foodLogCount is int &&
+             data.foodLogCount >= 0 && data.foodLogCount <= 200000 &&
+             data.groceryCount is int &&
+             data.groceryCount >= 0 && data.groceryCount <= 5000 &&
+             data.activityCount is int &&
+             data.activityCount >= 0 && data.activityCount <= 50000 &&
+             data.snapshotVersion is int &&
+             data.snapshotVersion >= 1 && data.snapshotVersion <= 100 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBackupBucket(data, expectedUid, backupId) {
+      return data.userId is string &&
+             data.userId == expectedUid &&
+             data.bucket is string &&
+             data.bucket in ['weights', 'sets', 'nutrition', 'planner'] &&
+             data.bucket == backupId &&
+             data.recordsJson is string &&
+             data.recordsJson.size() >= 2 &&
+             data.recordsJson.size() <= 900000 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // ---- User Cloud Backup Summary ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+
+      allow create: if isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'mode', 'weightCount',
+                         'workoutSetCount', 'foodLogCount', 'groceryCount',
+                         'activityCount', 'snapshotVersion', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'mode', 'weightCount',
+                         'workoutSetCount', 'foodLogCount', 'groceryCount',
+                         'activityCount', 'snapshotVersion', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserSummary(incoming(), userId);
+
+      allow update: if isValidUserSummary(incoming(), userId) &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'mode', 'weightCount', 'workoutSetCount',
+                         'foodLogCount', 'groceryCount', 'activityCount',
+                         'snapshotVersion', 'updatedAt'
+                       ]);
+
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // ---- User-Scoped Backup Buckets ----
+      match /backups/{backupId} {
+        allow get: if isValidId(userId) && isValidId(backupId) && isOwner(userId);
+        // Subcollection ownership is enforced by outer {userId} wildcard; do NOT read existing() on list.
+        allow list: if isOwner(userId);
+
+        allow create: if isValidId(userId) &&
+                         isValidId(backupId) &&
+                         isOwner(userId) &&
+                         incoming().keys().hasAll(['userId', 'bucket', 'recordsJson', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'bucket', 'recordsJson', 'createdAt', 'updatedAt']) &&
+                         isValidBackupBucket(incoming(), userId, backupId);
+
+        allow update: if isValidBackupBucket(incoming(), userId, backupId) &&
+                         isValidId(userId) &&
+                         isValidId(backupId) &&
+                         isOwner(userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().bucket == existing().bucket &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['recordsJson', 'updatedAt']);
+
+        allow delete: if isValidId(userId) && isValidId(backupId) && isOwner(userId);
+      }
+    }
+  }
+}
